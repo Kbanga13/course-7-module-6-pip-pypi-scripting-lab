@@ -1,19 +1,45 @@
-from datetime import datetime
 import os
+from datetime import datetime
+
+import requests
+
 
 def generate_log(data):
-    # TODO: Implement log generation logic
+    """Generate a dated log file from a list of text entries."""
+    if not isinstance(data, list):
+        raise ValueError("Data must be a list of log entries.")
 
-    # STEP 1: Validate input
-    # Hint: Check if data is a list
+    filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
 
-    # STEP 2: Generate a filename with today's date (e.g., "log_20250408.txt")
-    # Hint: Use datetime.now().strftime("%Y%m%d")
+    with open(filename, "w", encoding="utf-8") as output_file:
+        for entry in data:
+            output_file.write(f"{entry}\n")
 
-    # STEP 3: Write the log entries to a file using File I/O
-    # Use a with open() block and write each line from the data list
-    # Example: file.write(f"{entry}\n")
+    print(f"Log written to {filename}")
+    return filename
 
-    # STEP 4: Print a confirmation message with the filename
 
-    pass
+def fetch_sample_post(post_id=1):
+    """Retrieve a sample post from a public API."""
+    url = f"https://jsonplaceholder.typicode.com/posts/{post_id}"
+    response = requests.get(url, timeout=10)
+    response.raise_for_status()
+    return response.json()
+
+
+if __name__ == "__main__":
+    try:
+        post = fetch_sample_post()
+        log_lines = [
+            "Sample automation log",
+            f"Fetched title: {post.get('title', 'N/A')}",
+            f"Post body: {post.get('body', 'N/A')}",
+        ]
+    except Exception as exc:
+        log_lines = [
+            "Sample automation log",
+            "Unable to fetch remote data.",
+            f"Error: {exc}",
+        ]
+
+    generate_log(log_lines)
